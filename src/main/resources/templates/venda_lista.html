@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Histórico Vendas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f3f4f6; overflow-x: hidden; }
+        .sidebar { height: 100vh; background: linear-gradient(180deg, #1a1c23 0%, #2d3748 100%); color: #fff; position: fixed; width: 250px; padding-top: 2rem; }
+        .sidebar a { color: #a0aec0; text-decoration: none; display: block; padding: 15px 30px; transition: 0.3s; }
+        .sidebar a:hover { color: #fff; background-color: rgba(255,255,255,0.1); border-left: 4px solid #3b82f6; }
+        .main-content { margin-left: 250px; padding: 2rem; }
+
+        .content-card { background: white; border-radius: 15px; padding: 2rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .table thead { background-color: #f8fafc; color: #64748b; font-size: 0.85rem; letter-spacing: 1px; }
+        .total-badge { font-size: 1rem; padding: 8px 15px; border-radius: 8px; background: #ecfdf5; color: #059669; font-weight: 700; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h3 class="text-center fw-bold mb-4">VENDAS APP</h3>
+    <a href="/"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a>
+    <a href="/clientes/lista"><i class="bi bi-people me-2"></i> Clientes</a>
+    <a href="/produtos/lista"><i class="bi bi-box-seam me-2"></i> Produtos</a>
+    <a href="/vendas/lista" style="color:white; border-left: 4px solid #3b82f6; background: rgba(255,255,255,0.05);"><i class="bi bi-cart me-2"></i> Vendas</a>
+</div>
+
+<div class="main-content">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark">Vendas Realizadas</h2>
+            <p class="text-muted">Histórico de transações</p>
+        </div>
+        <a href="/vendas/form" class="btn btn-success btn-lg shadow-sm"><i class="bi bi-cart-plus me-2"></i> Nova Venda</a>
+    </div>
+
+    <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show">
+        <span th:text="${mensagem}"></span> <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+        <span th:text="${erro}"></span> <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="content-card">
+        <table class="table table-hover align-middle">
+            <thead>
+            <tr>
+                <th>Data</th>
+                <th>Cliente</th>
+                <th>Pagamento</th>
+                <th>Itens</th>
+                <th>Total</th>
+                <th class="text-end">Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="v : ${vendas}">
+                <td th:text="${#temporals.format(v.dataVenda, 'dd/MM/yyyy HH:mm')}"></td>
+                <td class="fw-bold" th:text="${v.cliente.nomeCliente}"></td>
+
+                <td>
+                        <span class="badge bg-info text-dark"
+                              th:if="${v.formaPagamento != null}"
+                              th:text="${v.formaPagamento.descricao}"></span>
+                </td>
+
+                <td>
+                    <div th:each="item : ${v.itens}" class="small text-muted">
+                        <i class="bi bi-dot"></i> <span th:text="${item.quantidade} + 'x ' + ${item.produto.nomeProduto}"></span>
+                    </div>
+                </td>
+                <td><span class="total-badge" th:text="'R$ ' + ${v.totalVenda}"></span></td>
+                <td class="text-end">
+                    <a th:href="@{/vendas/deletar/{id}(id=${v.idVenda})}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Estornar esta venda?');">
+                        <i class="bi bi-x-circle"></i>
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>
